@@ -986,8 +986,8 @@
                         <div class="quiz-question">Kto kogo nie chcial? I GO IGNOROWAL?</div>
                         
                         <div class="quiz-answers">
-                            <div class="quiz-answer" data-correct="false">JULCIA</div>
-                            <div class="quiz-answer" data-correct="true">MAKSIK</div>
+                            <div class="quiz-answer" data-correct="true">JULCIA</div>
+                            <div class="quiz-answer" data-correct="false">MAKSIK</div>
                         </div>
                     </div>
 
@@ -1026,10 +1026,10 @@
                         
                         <div class="quiz-answers">
                             <div class="quiz-answer" data-correct="false">Niebieski</div>
-                            <div class="quiz-answer" data-correct="true">Fioletowy</div>
+                            <div class="quiz-answer" data-correct="false">Fioletowy</div>
                             <!-- POPRAWNA ODPOWIEDŹ -->
                             <div class="quiz-answer" data-correct="false">Różowy</div>
-                            <div class="quiz-answer" data-correct="false">Czarny</div>
+                            <div class="quiz-answer" data-correct="true">Czarny</div>
                         </div>
                     </div>
 
@@ -1042,7 +1042,7 @@
                             <div class="quiz-answer" data-correct="false">Grać w gry</div>
                             <div class="quiz-answer" data-correct="false">Chodzić na spacery</div>
                             <!-- POPRAWNA ODPOWIEDŹ -->
-                            <div class="quiz-answer" data-correct="True">Siedzieć w domu</div>
+                            <div class="quiz-answer" data-correct="true">Siedzieć w domu</div>
                             <div class="quiz-answer" data-correct="false">Jeździć na rowerze</div>
                         </div>
                     </div>
@@ -1396,156 +1396,139 @@
         // Inicjalizacja slidera wspomnień
         updateMemoryDots();
 
-        // ========== QUIZ SYSTEM ==========
-        let currentQuestion = 1;
-        const totalQuestions = 10;
-        let quizScore = 0;
-        let answeredQuestions = new Set();
 
-        function showQuestion(questionNumber) {
-            const allQuestions = document.querySelectorAll('.quiz-box');
-            allQuestions.forEach(box => box.classList.remove('active'));
-            
-            const targetQuestion = document.querySelector(`.quiz-box[data-question="${questionNumber}"]`);
-            if (targetQuestion) {
-                targetQuestion.classList.add('active');
-            }
-            
-            updateQuizNavigation();
+
+let currentQuestion = 1;
+const totalQuestions = 9; // Masz 9 pytań, nie 10!
+let quizScore = 0;
+let answeredQuestions = new Set();
+
+function showQuestion(questionNumber) {
+    const allQuestions = document.querySelectorAll('.quiz-box');
+    allQuestions.forEach(box => box.classList.remove('active'));
+    
+    const targetQuestion = document.querySelector(`.quiz-box[data-question="${questionNumber}"]`);
+    if (targetQuestion) {
+        targetQuestion.classList.add('active');
+    }
+    
+    updateQuizNavigation();
+}
+
+function updateQuizNavigation() {
+    const finishBtn = document.querySelector('.quiz-nav-btn.finish');
+    
+    // Pokaż przycisk finish tylko gdy odpowiedziano na ostatnie pytanie
+    if (answeredQuestions.has(currentQuestion) && currentQuestion === totalQuestions) {
+        finishBtn.style.display = 'inline-block';
+    } else {
+        finishBtn.style.display = 'none';
+    }
+}
+
+// Obsługa odpowiedzi na pytania
+document.querySelectorAll('.quiz-answer').forEach(answer => {
+    answer.addEventListener('click', function() {
+        // Sprawdź czy już odpowiedziano na to pytanie
+        if (answeredQuestions.has(currentQuestion)) {
+            return;
         }
-
-        function updateQuizNavigation() {
-            const prevBtn = document.querySelector('.quiz-nav-btn.prev');
-            const nextBtn = document.querySelector('.quiz-nav-btn.next');
-            const finishBtn = document.querySelector('.quiz-nav-btn.finish');
-            
-            // Pokaż przyciski nawigacji tylko po odpowiedzi na pytanie
-            if (answeredQuestions.has(currentQuestion)) {
-                if (currentQuestion > 1) {
-                    prevBtn.style.display = 'inline-block';
-                } else {
-                    prevBtn.style.display = 'none';
-                }
-                
-                if (currentQuestion < totalQuestions) {
-                    nextBtn.style.display = 'inline-block';
-                    finishBtn.style.display = 'none';
-                } else {
-                    nextBtn.style.display = 'none';
-                    finishBtn.style.display = 'inline-block';
-                }
-            } else {
-                prevBtn.style.display = 'none';
-                nextBtn.style.display = 'none';
-                finishBtn.style.display = 'none';
-            }
-        }
-
-        function nextQuestion() {
-            if (currentQuestion < totalQuestions) {
-                currentQuestion++;
-                showQuestion(currentQuestion);
-            }
-        }
-
-        function prevQuestion() {
-            if (currentQuestion > 1) {
-                currentQuestion--;
-                showQuestion(currentQuestion);
-            }
-        }
-
-        // Obsługa odpowiedzi na pytania
-        document.querySelectorAll('.quiz-answer').forEach(answer => {
-            answer.addEventListener('click', function() {
-                // Sprawdź czy już odpowiedziano na to pytanie
-                if (answeredQuestions.has(currentQuestion)) {
-                    return;
-                }
-                
-                const isCorrect = this.getAttribute('data-correct') === 'true';
-                const allAnswersInQuestion = this.parentElement.querySelectorAll('.quiz-answer');
-                
-                // Zablokuj wszystkie odpowiedzi w tym pytaniu
-                allAnswersInQuestion.forEach(ans => {
-                    ans.style.pointerEvents = 'none';
-                });
-                
-                if (isCorrect) {
-                    this.classList.add('correct');
-                    quizScore++;
-                    setTimeout(() => {
-                        answeredQuestions.add(currentQuestion);
-                        updateQuizNavigation();
-                        
-                        // Auto przejście do następnego pytania
-                        if (currentQuestion < totalQuestions) {
-                            setTimeout(() => {
-                                nextQuestion();
-                            }, 1000);
-                        }
-                    }, 500);
-                } else {
-                    this.classList.add('wrong');
-                    // Pokaż poprawną odpowiedź
-                    setTimeout(() => {
-                        allAnswersInQuestion.forEach(ans => {
-                            if (ans.getAttribute('data-correct') === 'true') {
-                                ans.classList.add('correct');
-                            }
-                        });
-                        answeredQuestions.add(currentQuestion);
-                        updateQuizNavigation();
-                    }, 800);
-                }
-            });
+        
+        const isCorrect = this.getAttribute('data-correct') === 'true';
+        const allAnswersInQuestion = this.parentElement.querySelectorAll('.quiz-answer');
+        
+        // Zablokuj wszystkie odpowiedzi w tym pytaniu
+        allAnswersInQuestion.forEach(ans => {
+            ans.style.pointerEvents = 'none';
         });
-
-        function finishQuiz() {
-            // Ukryj quiz container
-            document.querySelector('.quiz-container').style.display = 'none';
-            document.querySelector('.quiz-navigation').style.display = 'none';
-            document.querySelector('.quiz-section h3').style.display = 'none';
-            
-            // Pokaż wynik
-            const resultDiv = document.querySelector('.quiz-result');
-            resultDiv.style.display = 'block';
-            
-            document.getElementById('scoreNumber').textContent = quizScore;
-            
-            // Komunikat w zależności od wyniku
-            const scoreMessage = document.getElementById('scoreMessage');
-            if (quizScore === 9) {
-                scoreMessage.innerHTML = '🎉 PERFEKCYJNIE!';
-            } else if (quizScore >= 5) {
-                scoreMessage.innerHTML = '😊 Świetnie!';
-            } else if (quizScore >= 3) {
-                scoreMessage.innerHTML = '💕 Nieźle!';
-            } else {
-                scoreMessage.innerHTML = '🥺 Musimy spędzić więcej czasu razem!';
-            }
+        
+        if (isCorrect) {
+            this.classList.add('correct');
+            quizScore++;
+            setTimeout(() => {
+                answeredQuestions.add(currentQuestion);
+                updateQuizNavigation();
+                
+                // Auto przejście do następnego pytania
+                if (currentQuestion < totalQuestions) {
+                    setTimeout(() => {
+                        currentQuestion++;
+                        showQuestion(currentQuestion);
+                    }, 1000);
+                }
+            }, 500);
+        } else {
+            this.classList.add('wrong');
+            // Pokaż poprawną odpowiedź
+            setTimeout(() => {
+                allAnswersInQuestion.forEach(ans => {
+                    if (ans.getAttribute('data-correct') === 'true') {
+                        ans.classList.add('correct');
+                    }
+                });
+                answeredQuestions.add(currentQuestion);
+                updateQuizNavigation();
+                
+                // Auto przejście nawet po złej odpowiedzi
+                if (currentQuestion < totalQuestions) {
+                    setTimeout(() => {
+                        currentQuestion++;
+                        showQuestion(currentQuestion);
+                    }, 2000);
+                }
+            }, 800);
         }
+    });
+});
 
-        function restartQuiz() {
-            // Reset
-            currentQuestion = 1;
-            quizScore = 0;
-            answeredQuestions.clear();
-            
-            // Pokaż quiz container
-            document.querySelector('.quiz-container').style.display = 'block';
-            document.querySelector('.quiz-navigation').style.display = 'flex';
-            document.querySelector('.quiz-section h3').style.display = 'block';
-            document.querySelector('.quiz-result').style.display = 'none';
-            
-            // Reset wszystkich odpowiedzi
-            document.querySelectorAll('.quiz-answer').forEach(answer => {
-                answer.classList.remove('correct', 'wrong');
-                answer.style.pointerEvents = 'auto';
-            });
-            
-            showQuestion(1);
-        }
+function finishQuiz() {
+    // Ukryj quiz container
+    document.querySelector('.quiz-container').style.display = 'none';
+    document.querySelector('.quiz-navigation').style.display = 'none';
+    document.querySelector('.quiz-section h3').style.display = 'none';
+    
+    // Pokaż wynik
+    const resultDiv = document.querySelector('.quiz-result');
+    resultDiv.style.display = 'block';
+    
+    document.getElementById('scoreNumber').textContent = quizScore;
+    
+    // Komunikat w zależności od wyniku
+    const scoreMessage = document.getElementById('scoreMessage');
+    if (quizScore === totalQuestions) {
+        scoreMessage.innerHTML = '🎉 PERFEKCYJNIE! Wszystko pamiętasz!';
+    } else if (quizScore >= 7) {
+        scoreMessage.innerHTML = '😊 Świetnie! Prawie idealne!';
+    } else if (quizScore >= 5) {
+        scoreMessage.innerHTML = '💕 Nieźle! Całkiem dobrze!';
+    } else {
+        scoreMessage.innerHTML = '🥺 Musimy spędzić więcej czasu razem!';
+    }
+}
+
+function restartQuiz() {
+    // Reset
+    currentQuestion = 1;
+    quizScore = 0;
+    answeredQuestions.clear();
+    
+    // Pokaż quiz container
+    document.querySelector('.quiz-container').style.display = 'block';
+    document.querySelector('.quiz-navigation').style.display = 'flex';
+    document.querySelector('.quiz-section h3').style.display = 'block';
+    document.querySelector('.quiz-result').style.display = 'none';
+    
+    // Reset wszystkich odpowiedzi
+    document.querySelectorAll('.quiz-answer').forEach(answer => {
+        answer.classList.remove('correct', 'wrong');
+        answer.style.pointerEvents = 'auto';
+    });
+    
+    showQuestion(1);
+}
+
+// INICJALIZACJA QUIZU - dodaj to na końcu skryptu
+showQuestion(1);
     </script>
 </body>
 </html>
