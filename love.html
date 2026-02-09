@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walentynki 💜</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
+            background: linear-gradient(180deg, #0a0015 0%, #1a0030 50%, #0a0015 100%);
+        }
+
+        .slide.hidden-left {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+
+        .slide.hidden-right {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        .slide.active {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        /* Slide 1 - Pytanie */
+        .question-box {
+            background: rgba(30, 0, 60, 0.6);
+            border: 2px solid rgba(138, 43, 226, 0.5);
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.3);
+        }
+
+        .question-box h1 {
+            font-size: 28px;
+            margin-bottom: 40px;
+            line-height: 1.4;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 50px;
+            border-radius: 50px;
+            border: 2px solid;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: lowercase;
+        }
+
+        .btn-yes {
+            background: #7c3aed;
+            border-color: #7c3aed;
+            color: #fff;
+        }
+
+        .btn-yes:hover {
+            background: #6d28d9;
+        }
+
+        .btn-no {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+
+        .btn-no:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Konfetti animation */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #7c3aed;
+            animation: confetti-fall 3s ease-out forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .heart-explosion {
+            position: fixed;
+            font-size: 30px;
+            animation: heart-burst 2s ease-out forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes heart-burst {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Slide 2 - Wspomnienia */
+        .memories-section {
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .section-label {
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: #9f7aea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .section-label::before {
+            content: '💜';
+        }
+
+        .memories-section h2 {
+            font-size: 32px;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .memory-card {
+            background: linear-gradient(135deg, #2d1b4e 0%, #1a0f30 100%);
+            border: 2px solid rgba(138, 43, 226, 0.4);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(138, 43, 226, 0.2);
+            position: relative;
+            display: none;
+        }
+
+        .memory-card.active {
+            display: block;
+        }
+
+        .memory-slider {
+            position: relative;
+            width: 100%;
+        }
+
+        .memory-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+        .memory-nav-btn {
+            background: rgba(124, 58, 237, 0.3);
+            border: 2px solid rgba(138, 43, 226, 0.5);
+            color: #fff;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .memory-nav-btn:hover {
+            background: rgba(124, 58, 237, 0.6);
+            border-color: rgba(138, 43, 226, 0.8);
+            transform: scale(1.1);
+        }
+
+        .memory-nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .memory-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(180deg, #4a5568 0%, #2d3748 100%);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            position: relative;
+        }
+
+        /* Gdy nie ma zdjęcia, pokaż emoji jako placeholder */
+        .memory-image:not([style*="background-image"])::before {
+            content: '📷';
+            font-size: 60px;
+        }
+
+        .play-icon {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .memory-date {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            font-size: 14px;
+            color: #a78bfa;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .memory-text {
+            padding: 20px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .hearts-decoration {
+            position: absolute;
+            font-size: 24px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .dots-indicator {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(138, 43, 226, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #7c3aed;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .description-text {
+            margin-top: 20px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
+        }
+
+        /* Slide 3 - Licznik */
+        .counter-section {
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .counter-section h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .counter-dots {
+            font-size: 32px;
+            color: #7c3aed;
+            margin-bottom: 30px;
+            letter-spacing: 10px;
+        }
+
+        .counter-boxes {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .counter-box {
+            background: rgba(30, 0, 60, 0.6);
+            border: 2px solid rgba(138, 43, 226, 0.4);
+            border-radius: 20px;
+            padding: 30px 20px;
+            min-width: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .counter-box:hover {
+            border-color: rgba(138, 43, 226, 0.8);
+            transform: translateY(-5px);
+        }
+
+        .counter-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: #7c3aed;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 10px;
+        }
+
+        .counter-label {
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: rgba(138, 43, 226, 0.8);
+            text-transform: uppercase;
+        }
+
+        .start-date {
+            margin-top: 20px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .quiz-label {
+            margin-top: 40px;
+            font-size: 16px;
+            letter-spacing: 5px;
+            color: #9f7aea;
+        }
+
+        .quiz-prompt {
+            font-size: 20px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        /* Slide 4 - Quiz */
+        .quiz-section {
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .quiz-section h3 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .quiz-box {
+            background: rgba(30, 0, 60, 0.6);
+            border: 2px solid rgba(138, 43, 226, 0.5);
+            border-radius: 30px;
+            padding: 40px 30px;
+            display: none;
+        }
+
+        .quiz-box.active {
+            display: block;
+        }
+
+        .quiz-container {
+            margin-bottom: 20px;
+        }
+
+        .quiz-navigation {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .quiz-nav-btn {
+            background: rgba(124, 58, 237, 0.3);
+            border: 2px solid rgba(138, 43, 226, 0.5);
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-nav-btn:hover {
+            background: rgba(124, 58, 237, 0.6);
+            border-color: rgba(138, 43, 226, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .quiz-nav-btn.finish {
+            background: #7c3aed;
+            border-color: #7c3aed;
+        }
+
+        .quiz-result {
+            text-align: center;
+            background: rgba(30, 0, 60, 0.6);
+            border: 2px solid rgba(138, 43, 226, 0.5);
+            border-radius: 30px;
+            padding: 40px 30px;
+        }
+
+        .quiz-result h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            font-size: 72px;
+            font-weight: 700;
+            color: #7c3aed;
+            margin: 20px 0;
+        }
+
+        .quiz-result p {
+            font-size: 18px;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .quiz-number {
+            font-size: 14px;
+            letter-spacing: 3px;
+            color: #9f7aea;
+            margin-bottom: 30px;
+        }
+
+        .quiz-question {
+            font-size: 24px;
+            margin-bottom: 40px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .quiz-answers {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .quiz-answer {
+            background: rgba(20, 0, 40, 0.8);
+            border: 2px solid rgba(138, 43, 226, 0.3);
+            border-radius: 50px;
+            padding: 18px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #fff;
+        }
+
+        .quiz-answer:hover {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: rgba(138, 43, 226, 0.6);
+            transform: translateX(5px);
+        }
+
+        .quiz-answer.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+        }
+
+        .quiz-answer.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+        }
+
+        /* Navigation */
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(138, 43, 226, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: #7c3aed;
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        /* Spotify-style header */
+        .spotify-header {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 8px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 90%;
+            backdrop-filter: blur(10px);
+            z-index: 50;
+        }
+
+        .spotify-album {
+            width: 45px;
+            height: 45px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+        }
+
+        .spotify-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .spotify-title {
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .spotify-artist {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .spotify-badge {
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .spotify-logo {
+            width: 24px;
+            height: 24px;
+            background: #1DB954;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .question-box h1 {
+                font-size: 24px;
+            }
+            
+            .btn {
+                padding: 12px 35px;
+                font-size: 16px;
+            }
+            
+            .counter-number {
+                font-size: 36px;
+            }
+            
+            .counter-box {
+                min-width: 80px;
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Spotify Header -->
+    <div class="spotify-header">
+       <iframe src="https://open.spotify.com/embed/track/6MVC3CrUgV0lZRWkjJHBks" width="300" height="80" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
+
+    </div>
+
+    <div class="container">
+        <!-- Slide 1: Pytanie -->
+        <div class="slide active" id="slide1">
+            <div class="question-box">
+                <h1>Czy zostaniesz moją walentynką?</h1>
+                <div class="button-group">
+                    <button class="btn btn-yes" id="btnYes">tak</button>
+                    <button class="btn btn-no" id="btnNo">nie</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Wspomnienia -->
+        <div class="slide hidden-right" id="slide2">
+            <div class="hearts-decoration" style="top: 15%; right: 10%; animation-delay: 0s;">💜</div>
+            <div class="hearts-decoration" style="top: 25%; left: 15%; animation-delay: 1s;">💜</div>
+            <div class="hearts-decoration" style="bottom: 30%; right: 20%; animation-delay: 2s;">💜</div>
+            
+            <div class="memories-section">
+                <div class="section-label">ALBUM</div>
+                <h2>Nasze wspomnienia</h2>
+                
+                <!-- Kontener na slajdy wspomnień -->
+                <div class="memory-slider">
+                    <!-- WSPOMNIENIE 1 -->
+                    <div class="memory-card active" data-memory="1">
+                        <div class="memory-image" style="background-image: url('IMG_1045.jpg');">
+                            <!-- Jeśli filmik, dodaj klasę 'video' i ustaw play-icon -->
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">06.02.2026</div>
+                        </div>
+                        <div class="memory-text">
+                           Myslaca myszka!
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 2 -->
+                    <!-- WSPOMNIENIE 2 -->
+
+                   <div class="memory-card" data-memory="2">
+                        <div class="memory-image" style="background-image: url('IMG_1098.png');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">31.12.2025</div>
+                        </div>
+                        <div class="memory-text">
+                            TRZECI SYLWESTER Z MOJA DIVA!   
+                        </div>
+                    </div>
+
+
+
+
+                    <!-- WSPOMNIENIE 3 -->
+                    <div class="memory-card" data-memory="3">
+                        <div class="memory-image" style="background-image: url('IMG_1096.png');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">22.12.2025</div>
+                        </div>
+                        <div class="memory-text">
+                            HAMBURGERKI ZROBIONE PRZEZ NAS! BYLY MEGA
+                        </div>
+                    </div>
+                    
+
+                    <!-- WSPOMNIENIE 4 -->
+                    <div class="memory-card" data-memory="4">
+                        <div class="memory-image" style="background-image: url('IMG_1097.png');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">21.12.2025</div>
+                        </div>
+                        <div class="memory-text">
+                            PIERWSZY SERNIK NASZ!
+                        </div>
+                    </div>
+
+                    <div class="memory-card" data-memory="5">
+                        <div class="memory-image" style="background-image: url('IMG_1095.PNG');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">29.11.2025</div>
+                        </div>
+                        <div class="memory-text">
+                            Jarmark we wro!
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 5 -->
+                    <div class="memory-card" data-memory="6">
+                        <div class="memory-image" style="background-image: url('IMG_1094.PNG');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">15.10.2025</div>
+                        </div>
+                        <div class="memory-text">
+                            Zdjecie jak bylsimy razme w zakopanym!
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 6 -->
+                    <div class="memory-card" data-memory="6">
+                        <div class="memory-image" style="background-image: url('IMG_1093.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">03.08.2025</div>
+                        </div>
+                        <div class="memory-text">
+                            Myszki w VIRAL Kebab!
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 7 -->
+                    <div class="memory-card" data-memory="7">
+                        <div class="memory-image" style="background-image: url('IMG_1092.png');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">24.07.2025</div>
+                        </div>
+                        <div class="memory-text">
+                            Wspolna focia w grecji!
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 8 -->
+                    <div class="memory-card" data-memory="8">
+                        <div class="memory-image" style="background-image: url('IMG_1091.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">13.02.2025</div>
+                        </div>
+                        <div class="memory-text">
+                            Prezent dla myszki na walentynki!
+                        </div>
+                    </div>
+
+                     <div class="memory-card" data-memory="9">
+    <div class="memory-video">
+        <video width="100%" height="auto" controls>
+            <source src="2F2753FA-04CC-4F7F-BE59-7DB304D318A9.mov" type="video/mp4">
+            Twój przeglądarka nie obsługuje tagu wideo.
+        </video>
+        <div class="play-icon" style="display: none;">▶</div>
+        <div class="memory-date">31.12.2024</div>
+    </div>
+    <div class="memory-text">
+        DRUGI SYLWESTER RAZEM!!
+    </div>
+</div>
+
+
+                    <!-- WSPOMNIENIE 9 -->
+                    <div class="memory-card" data-memory="10">
+                        <div class="memory-image" style="background-image: url('IMG_1090.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">25.08.2024</div>
+                        </div>
+                        <div class="memory-text">
+                            Wyjadz do WWA na rocznice! (Rankda w mariocie!)
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 10 -->
+                    <div class="memory-card" data-memory="11">
+                        <div class="memory-image" style="background-image: url('IMG_1089.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">13.07.2024</div>
+                        </div>
+                        <div class="memory-text">
+                            ROCZNICE MEETA Z MYSZKA!
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 11 -->
+                     <div class="memory-card" data-memory="12">
+    <div class="memory-video">
+        <video width="100%" height="auto" controls>
+            <source src="30DD7DFA-BD51-4BFD-81DE-FEB11FB1123C.mov" type="video/mp4">
+            Twój przeglądarka nie obsługuje tagu wideo.
+        </video>
+        <div class="play-icon" style="display: none;">▶</div>
+        <div class="memory-date">27.06.2024</div>
+    </div>
+    <div class="memory-text">
+        DRUGI SYLWESTER RAZEM!!
+    </div>
+</div>
+
+                    <!-- WSPOMNIENIE 12 -->
+                    <div class="memory-card" data-memory="13">
+    <div class="memory-video">
+        <video width="100%" height="auto" controls>
+            <source src="60B763C1-ECE1-4BC1-983D-C491F9C1D298.mov" type="video/mp4">
+            Twój przeglądarka nie obsługuje tagu wideo.
+        </video>
+        <div class="play-icon" style="display: none;">▶</div>
+        <div class="memory-date">09.06.2024</div>
+    </div>
+    <div class="memory-text">
+        koncert blachy na procie!
+    </div>
+</div>
+
+                   <div class="memory-card" data-memory="14">
+                     <div class="memory-video">
+        <video width="100%" height="auto" controls>
+            <source src="4D451C31-7C60-44D7-B49E-936A24EB8287.mov" type="video/mp4">
+            Twój przeglądarka nie obsługuje tagu wideo.
+        </video>
+        <div class="play-icon" style="display: none;">▶</div>
+        <div class="memory-date">21.03.2024</div>
+    </div>
+    <div class="memory-text">
+        Pierwszy egzamin razem!
+    </div>
+</div>
+
+                    <!-- WSPOMNIENIE 15 --> <div class="memory-card" data-memory="15">
+                    <div class="memory-video">
+        <video width="100%" height="auto" controls>
+            <source src="CDFBD58F-A032-41AF-842B-BFB2B706716F.mov" type="video/mp4">
+            Twój przeglądarka nie obsługuje tagu wideo.
+        </video>
+        <div class="play-icon" style="display: none;">▶</div>
+        <div class="memory-date">13.01.2024</div>
+    </div>
+    <div class="memory-text">
+        Dwa debile probowaly sie nachlac..
+    </div>
+</div>
+
+                    <!-- WSPOMNIENIE 16 -->
+                    <div class="memory-card" data-memory="16">
+                        <div class="memory-image" style="background-image: url('IMG_1080.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">31.12.2023</div>
+                        </div>
+                        <div class="memory-text">
+                            A tu niespodzianka!
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 17 -->
+                    <div class="memory-card" data-memory="17">
+                        <div class="memory-image" style="background-image: url('IMG_1079.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">31.12.2023</div>
+                        </div>
+                        <div class="memory-text">
+                            Pierwszy i nie ostatni sylewster razem!
+                        </div>
+                    </div>
+
+                     <div class="memory-card" data-memory="17">
+                        <div class="memory-image" style="background-image: url('IMG_1078.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">24.12.2023</div>
+                        </div>
+                        <div class="memory-text">
+                            Prezent na swieta od myszki!
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 18 -->
+                    <div class="memory-card" data-memory="18">
+                        <div class="memory-image" style="background-image: url('IMG_1077.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">18.11.2023</div>
+                        </div>
+                        <div class="memory-text">
+                            Pierwszy raz u myszki..
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 19 -->
+                    <div class="memory-card" data-memory="19">
+                        <div class="memory-image" style="background-image: url('IMG_1074.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">31.10.2023</div>
+                        </div>
+                        <div class="memory-text">
+                            Halloween na garazu!!
+                        </div>
+                    </div>
+
+                    <!-- WSPOMNIENIE 20 -->
+                    <div class="memory-card" data-memory="20">
+                        <div class="memory-image" style="background-image: url('IMG_1073.jpg');">
+                            <div class="play-icon" style="display: none;">▶</div>
+                            <div class="memory-date">19.08.2023</div>
+                        </div>
+                        <div class="memory-text">
+                            Tutaj wszystko sie zaczelo! ( ktos mnie oszukal ze go nie bedzie ale jendak byl )
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nawigacja między wspomnieniami -->
+                <div class="memory-navigation">
+                    <button class="memory-nav-btn prev" onclick="prevMemory()">‹</button>
+                    <button class="memory-nav-btn next" onclick="nextMemory()">›</button>
+                </div>
+                
+                <div class="dots-indicator" id="memoryDots">
+                    <!-- Kropki będą generowane przez JavaScript -->
+                </div>
+                
+                <div class="description-text">
+                    To nasza wirtualna kapsuła czasu. Miejsce, w którym zachowamy nasze najważniejsze wspomnienia
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Licznik -->
+        <div class="slide hidden-right" id="slide3">
+            <div class="counter-section">
+                <div class="section-label">ZEGAR</div>
+                <h2>Jesteśmy razem już</h2>
+                <div class="counter-dots">• • •</div>
+                
+                <div class="counter-boxes">
+                    <div class="counter-box">
+                        <div class="counter-number" id="years">2</div>
+                        <div class="counter-label">LAT</div>
+                    </div>
+                    <div class="counter-box">
+                        <div class="counter-number" id="months">5</div>
+                        <div class="counter-label">MIESIĄCE</div>
+                    </div>
+                    <div class="counter-box">
+                        <div class="counter-number" id="days">7</div>
+                        <div class="counter-label">DNI</div>
+                    </div>
+                </div>
+                
+                <div class="start-date">Od 02.09.2023</div>
+                
+                
+            </div>
+        </div>
+
+        <!-- Slide 4: Quiz -->
+        <div class="slide hidden-right" id="slide4">
+            <div class="quiz-section">
+                <div class="quiz-label">QUIZ</div>
+                <div class="quiz-prompt">Kilka pytań o nas</div>
+                <br>
+                <h3>Sprawdźmy Twoją pamięć.</h3>
+                
+                <div class="quiz-container">
+                    <!-- PYTANIE 1 -->
+                    <div class="quiz-box" data-question="1">
+                        <div class="quiz-number">PYTANIE 1/10</div>
+                        <div class="quiz-question">Kto kogo nie chcial? I GO IGNOROWAL?</div>
+                        
+                        <div class="quiz-answers">
+                            <div class="quiz-answer" data-correct="false">JULCIA</div>
+                            <div class="quiz-answer" data-correct="true">MAKSIK</div>
+                        </div>
+                    </div>
+
+                    <!-- PYTANIE 3 -->
+                    <div class="quiz-box" data-question="2">
+                        <div class="quiz-number">PYTANIE 2/10</div>
+                        <div class="quiz-question">Gdzie sie poznalismy?</div>
+                        
+                        <div class="quiz-answers">
+                            <div class="quiz-answer" data-correct="false">Garaz</div>
+                            <div class="quiz-answer" data-correct="false">Wieruszow</div>
+                            <div class="quiz-answer" data-correct="false">Osowa</div>
+                            <!-- POPRAWNA ODPOWIEDŹ -->
+                            <div class="quiz-answer" data-correct="true">Galewice</div>
+                        </div>
+                    </div>
+
+                    <!-- PYTANIE 4 -->
+                    <div class="quiz-box" data-question="3">
+                        <div class="quiz-number">PYTANIE 3/10</div>
+                        <div class="quiz-question">W którym miesiącu się poznaliśmy?</div>
+                        
+                        <div class="quiz-answers">
+                            <div class="quiz-answer" data-correct="false">Styczeń</div>
+                            <div class="quiz-answer" data-correct="false">Luty</div>
+                            <div class="quiz-answer" data-correct="true">Lipiec</div>
+                            <!-- POPRAWNA ODPOWIEDŹ -->
+                            <div class="quiz-answer" data-correct="false">Kwiecień</div>
+                        </div>
+                    </div>
+
+                    <!-- PYTANIE 5 -->
+                    <div class="quiz-box" data-question="4">
+                        <div class="quiz-number">PYTANIE 4/10</div>
+                        <div class="quiz-question">Jaki jest mój ulubiony kolor?</div>
+                        
+                        <div class="quiz-answers">
+                            <div class="quiz-answer" data-correct="false">Niebieski</div>
+                            <div class="quiz-answer" data-correct="true">Fioletowy</div>
+                            <!-- POPRAWNA ODPOWIEDŹ -->
+                            <div class="quiz-answer" data-correct="false">Różowy</div>
+                            <div class="quiz-answer" data-correct="false">Czarny</div>
+                        </div>
+                    </div>
+
+                    <!-- PYTANIE 6 -->
+                    <div class="quiz-box" data-question="5">
+                        <div class="quiz-number">PYTANIE 5/10</div>
+                        <div class="quiz-question">Co lubimy robić w weekendy?</div>
+                        
+                        <div class="quiz-answers">
+                            <div class="quiz-answer" data-correct="false">Grać w gry</div>
+                            <div class="quiz-answer" data-correct="false">Chodzić na spacery</div>
+                            <!-- POPRAWNA ODPOWIEDŹ -->
+                            <div class="quiz-answer" data-correct="True">Siedzieć w domu</div>
+                            <div class="quiz-answer" data-correct="false">Jeździć na rowerze</div>
+                        </div>
+                    </div>
+
+                    <!-- PYTANIE 7 -->
+                    <div class="quiz-box" data-question="6">
+                        <div class="quiz-number">PYTANIE 6/10</div>
+                        <div class="quiz-question">Jaka jest moja ulubiona potrawa?</div>
+                        
+                        <div class="quiz-answers">
+                            <div class="quiz-answer" data-correct="false">Sushi</div>
+                            <div class="quiz-answer" data-correct="false">Pizza</div>
+                            <div class="quiz-answer" data-correct="false">Burger</div>
+                            <div class="quiz-answer" data-correct="true">Zapiekanka</div>
+                            <!-- POPRAWNA ODPOWIEDŹ -->
+                        </div>
+                    </div>
+
+                    <!-- PYTANIE 8 -->
+                    <div class="quiz-box" data-question="7">
+                        <div class="quiz-number">PYTANIE 7/10</div>
+                        <div class="quiz-question">Gdzie pojechaliśmy na pierwszy wypad?</div>
+                        
+                        <div class="quiz-answers">
+                            <div class="quiz-answer" data-correct="true">Poznan</div>
+                            <!-- POPRAWNA ODPOWIEDŹ -->
+                            <div class="quiz-answer" data-correct="false">Warszawa</div>
+                            <div class="quiz-answer" data-correct="false">Ustka</div>
+                            <div class="quiz-answer" data-correct="false">Zakopane</div>
+                        </div>
+                    </div>
+
+                    <!-- PYTANIE 9 -->
+                    <div class="quiz-box" data-question="8">
+                        <div class="quiz-number">PYTANIE 8/10</div>
+                        <div class="quiz-question">Jaki był pierwszy prezent, który Ci dałam?</div>
+                        
+                        <div class="quiz-answers">
+                            <div class="quiz-answer" data-correct="false">Książka</div>
+                            <div class="quiz-answer" data-correct="false">Misiek</div>
+                            <!-- POPRAWNA ODPOWIEDŹ -->
+                            <div class="quiz-answer" data-correct="false">Zdjęcie</div>
+                            <div class="quiz-answer" data-correct="true">Biżuteria</div>
+                        </div>
+                    </div>
+
+                    <!-- PYTANIE 10 -->
+                    <div class="quiz-box" data-question="9">
+                        <div class="quiz-number">PYTANIE 9/10</div>
+                        <div class="quiz-question">Kto wyznal imlosc jako pierwszy?</div>
+                        
+                        <div class="quiz-answers">
+                            <div class="quiz-answer" data-correct="false">Julcia</div>
+                            <div class="quiz-answer" data-correct="true">Maksik</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nawigacja quizu -->
+                <div class="quiz-navigation">
+                    <button class="quiz-nav-btn finish" onclick="finishQuiz()" style="display: none;">Zakończ Quiz 🎉</button>
+                </div>
+
+                <!-- Wynik quizu -->
+                <div class="quiz-result" style="display: none;">
+                    <h2>Twój wynik:</h2>
+                    <div class="score-display">
+                        <span id="scoreNumber">0</span>/10
+                    </div>
+                    <p id="scoreMessage"></p>
+                    <button class="btn btn-yes" onclick="restartQuiz()">Zagraj jeszcze raz!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation dots -->
+    <div class="navigation">
+        <div class="nav-dot active" onclick="goToSlide(1)"></div>
+        <div class="nav-dot" onclick="goToSlide(2)"></div>
+        <div class="nav-dot" onclick="goToSlide(3)"></div>
+        <div class="nav-dot" onclick="goToSlide(4)"></div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 4;
+        let noClickCount = 0;
+        let yesScale = 1;
+        let noScale = 1;
+
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+
+        // Funkcja dla przycisku TAK
+        btnYes.addEventListener('click', function() {
+            createConfetti();
+            createHeartExplosion();
+            
+            setTimeout(() => {
+                nextSlide();
+            }, 1200);
+        });
+
+        // Funkcja dla przycisku NIE
+        btnNo.addEventListener('click', function() {
+            noClickCount++;
+            
+            // Zwiększ przycisk "tak"
+            yesScale += 0.15;
+            btnYes.style.transform = `scale(${yesScale})`;
+            btnYes.style.transition = 'transform 0.3s ease';
+            
+            // Zmniejsz przycisk "nie"
+            noScale = Math.max(0.3, noScale - 0.15);
+            btnNo.style.transform = `scale(${noScale})`;
+            btnNo.style.transition = 'transform 0.3s ease';
+            
+            // Zabawne komunikaty
+            const messages = [
+                'Jesteś pewna? 💜',
+                'Przycisk "tak" wygląda coraz lepiej! 😊',
+                'Może jednak "tak"? 🥺',
+                'Przycisk "nie" znika... 👀',
+                'To może już "tak"? 💕',
+                'Zostało tylko "tak"! 😄'
+            ];
+            
+            if (noClickCount <= messages.length) {
+                setTimeout(() => {
+                    alert(messages[noClickCount - 1]);
+                }, 100);
+            }
+            
+            // Po 5 kliknięciach przycisk "nie" prawie znika
+            if (noClickCount >= 5) {
+                btnNo.style.opacity = '0.3';
+                btnNo.style.cursor = 'not-allowed';
+            }
+        });
+
+        function createConfetti() {
+            const colors = ['#7c3aed', '#ec4899', '#f43f5e', '#8b5cf6', '#d946ef', '#fbbf24'];
+            
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-10px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.3 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    
+                    // Różne kształty
+                    if (Math.random() > 0.5) {
+                        confetti.style.borderRadius = '50%';
+                    }
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3500);
+                }, i * 8);
+            }
+        }
+
+        function createHeartExplosion() {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-explosion';
+                heart.textContent = '💜';
+                heart.style.left = centerX + 'px';
+                heart.style.top = centerY + 'px';
+                
+                const angle = (Math.PI * 2 * i) / 20;
+                const distance = 200 + Math.random() * 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                
+                heart.style.setProperty('--tx', tx + 'px');
+                heart.style.setProperty('--ty', ty + 'px');
+                
+                document.body.appendChild(heart);
+                
+                setTimeout(() => heart.remove(), 2000);
+            }
+        }
+
+        function updateSlides() {
+            for (let i = 1; i <= totalSlides; i++) {
+                const slide = document.getElementById(`slide${i}`);
+                const navDot = document.querySelectorAll('.nav-dot')[i - 1];
+                
+                if (i === currentSlide) {
+                    slide.className = 'slide active';
+                    navDot.classList.add('active');
+                } else if (i < currentSlide) {
+                    slide.className = 'slide hidden-left';
+                    navDot.classList.remove('active');
+                } else {
+                    slide.className = 'slide hidden-right';
+                    navDot.classList.remove('active');
+                }
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        function goToSlide(slideNumber) {
+            currentSlide = slideNumber;
+            updateSlides();
+        }
+
+        function checkAnswer(element, isCorrect) {
+            const allAnswers = document.querySelectorAll('.quiz-answer');
+            allAnswers.forEach(answer => answer.style.pointerEvents = 'none');
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                setTimeout(() => {
+                    alert('Brawo! Pamiętasz! 💜');
+                }, 300);
+            } else {
+                element.classList.add('wrong');
+                setTimeout(() => {
+                    alert('Spróbuj jeszcze raz! 😊');
+                    allAnswers.forEach(answer => {
+                        answer.classList.remove('wrong', 'correct');
+                        answer.style.pointerEvents = 'auto';
+                    });
+                }, 300);
+            }
+        }
+
+        // Obsługa swipe na mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + 50) {
+                prevSlide();
+            }
+        }
+
+        // Automatyczny licznik czasu
+        function updateCounter() {
+            const startDate = new Date('2023-09-02');
+            const now = new Date();
+            
+            let years = now.getFullYear() - startDate.getFullYear();
+            let months = now.getMonth() - startDate.getMonth();
+            let days = now.getDate() - startDate.getDate();
+            
+            if (days < 0) {
+                months--;
+                days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+            }
+            
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            
+            document.getElementById('years').textContent = years;
+            document.getElementById('months').textContent = months;
+            document.getElementById('days').textContent = days;
+        }
+
+        updateCounter();
+        setInterval(updateCounter, 86400000); // Update daily
+
+        // ========== MEMORY SLIDER ==========
+        let currentMemory = 1;
+        const totalMemories = 20;
+
+        function updateMemoryDots() {
+            const dotsContainer = document.getElementById('memoryDots');
+            dotsContainer.innerHTML = '';
+            
+            for (let i = 1; i <= totalMemories; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (i === currentMemory) {
+                    dot.classList.add('active');
+                }
+                dot.onclick = () => goToMemory(i);
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        function showMemory(memoryNumber) {
+            const allMemories = document.querySelectorAll('.memory-card');
+            allMemories.forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            const targetMemory = document.querySelector(`.memory-card[data-memory="${memoryNumber}"]`);
+            if (targetMemory) {
+                targetMemory.classList.add('active');
+            }
+            
+            updateMemoryDots();
+        }
+
+        function nextMemory() {
+            if (currentMemory < totalMemories) {
+                currentMemory++;
+                showMemory(currentMemory);
+            }
+        }
+
+        function prevMemory() {
+            if (currentMemory > 1) {
+                currentMemory--;
+                showMemory(currentMemory);
+            }
+        }
+
+        function goToMemory(memoryNumber) {
+            currentMemory = memoryNumber;
+            showMemory(currentMemory);
+        }
+
+        // Inicjalizacja slidera wspomnień
+        updateMemoryDots();
+
+        // ========== QUIZ SYSTEM ==========
+        let currentQuestion = 1;
+        const totalQuestions = 10;
+        let quizScore = 0;
+        let answeredQuestions = new Set();
+
+        function showQuestion(questionNumber) {
+            const allQuestions = document.querySelectorAll('.quiz-box');
+            allQuestions.forEach(box => box.classList.remove('active'));
+            
+            const targetQuestion = document.querySelector(`.quiz-box[data-question="${questionNumber}"]`);
+            if (targetQuestion) {
+                targetQuestion.classList.add('active');
+            }
+            
+            updateQuizNavigation();
+        }
+
+        function updateQuizNavigation() {
+            const prevBtn = document.querySelector('.quiz-nav-btn.prev');
+            const nextBtn = document.querySelector('.quiz-nav-btn.next');
+            const finishBtn = document.querySelector('.quiz-nav-btn.finish');
+            
+            // Pokaż przyciski nawigacji tylko po odpowiedzi na pytanie
+            if (answeredQuestions.has(currentQuestion)) {
+                if (currentQuestion > 1) {
+                    prevBtn.style.display = 'inline-block';
+                } else {
+                    prevBtn.style.display = 'none';
+                }
+                
+                if (currentQuestion < totalQuestions) {
+                    nextBtn.style.display = 'inline-block';
+                    finishBtn.style.display = 'none';
+                } else {
+                    nextBtn.style.display = 'none';
+                    finishBtn.style.display = 'inline-block';
+                }
+            } else {
+                prevBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+                finishBtn.style.display = 'none';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < totalQuestions) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 1) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // Obsługa odpowiedzi na pytania
+        document.querySelectorAll('.quiz-answer').forEach(answer => {
+            answer.addEventListener('click', function() {
+                // Sprawdź czy już odpowiedziano na to pytanie
+                if (answeredQuestions.has(currentQuestion)) {
+                    return;
+                }
+                
+                const isCorrect = this.getAttribute('data-correct') === 'true';
+                const allAnswersInQuestion = this.parentElement.querySelectorAll('.quiz-answer');
+                
+                // Zablokuj wszystkie odpowiedzi w tym pytaniu
+                allAnswersInQuestion.forEach(ans => {
+                    ans.style.pointerEvents = 'none';
+                });
+                
+                if (isCorrect) {
+                    this.classList.add('correct');
+                    quizScore++;
+                    setTimeout(() => {
+                        answeredQuestions.add(currentQuestion);
+                        updateQuizNavigation();
+                        
+                        // Auto przejście do następnego pytania
+                        if (currentQuestion < totalQuestions) {
+                            setTimeout(() => {
+                                nextQuestion();
+                            }, 1000);
+                        }
+                    }, 500);
+                } else {
+                    this.classList.add('wrong');
+                    // Pokaż poprawną odpowiedź
+                    setTimeout(() => {
+                        allAnswersInQuestion.forEach(ans => {
+                            if (ans.getAttribute('data-correct') === 'true') {
+                                ans.classList.add('correct');
+                            }
+                        });
+                        answeredQuestions.add(currentQuestion);
+                        updateQuizNavigation();
+                    }, 800);
+                }
+            });
+        });
+
+        function finishQuiz() {
+            // Ukryj quiz container
+            document.querySelector('.quiz-container').style.display = 'none';
+            document.querySelector('.quiz-navigation').style.display = 'none';
+            document.querySelector('.quiz-section h3').style.display = 'none';
+            
+            // Pokaż wynik
+            const resultDiv = document.querySelector('.quiz-result');
+            resultDiv.style.display = 'block';
+            
+            document.getElementById('scoreNumber').textContent = quizScore;
+            
+            // Komunikat w zależności od wyniku
+            const scoreMessage = document.getElementById('scoreMessage');
+            if (quizScore === 9) {
+                scoreMessage.innerHTML = '🎉 PERFEKCYJNIE!';
+            } else if (quizScore >= 5) {
+                scoreMessage.innerHTML = '😊 Świetnie!';
+            } else if (quizScore >= 3) {
+                scoreMessage.innerHTML = '💕 Nieźle!';
+            } else {
+                scoreMessage.innerHTML = '🥺 Musimy spędzić więcej czasu razem!';
+            }
+        }
+
+        function restartQuiz() {
+            // Reset
+            currentQuestion = 1;
+            quizScore = 0;
+            answeredQuestions.clear();
+            
+            // Pokaż quiz container
+            document.querySelector('.quiz-container').style.display = 'block';
+            document.querySelector('.quiz-navigation').style.display = 'flex';
+            document.querySelector('.quiz-section h3').style.display = 'block';
+            document.querySelector('.quiz-result').style.display = 'none';
+            
+            // Reset wszystkich odpowiedzi
+            document.querySelectorAll('.quiz-answer').forEach(answer => {
+                answer.classList.remove('correct', 'wrong');
+                answer.style.pointerEvents = 'auto';
+            });
+            
+            showQuestion(1);
+        }
+    </script>
+</body>
+</html>
