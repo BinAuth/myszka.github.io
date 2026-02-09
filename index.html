@@ -19,7 +19,12 @@
             overflow: hidden;
             height: 100vh;
         }
-
+/* Ukryj Spotify header na slajdach 2, 3, 4 */
+#slide2.active ~ .spotify-header,
+#slide3.active ~ .spotify-header,
+#slide4.active ~ .spotify-header {
+    display: none;
+}
         .container {
             width: 100%;
             height: 100vh;
@@ -1270,7 +1275,30 @@
             currentSlide = slideNumber;
             updateSlides();
         }
-
+function updateSlides() {
+    for (let i = 1; i <= totalSlides; i++) {
+        const slide = document.getElementById(`slide${i}`);
+        const navDot = document.querySelectorAll('.nav-dot')[i - 1];
+        if (i === currentSlide) {
+            slide.className = 'slide active';
+            navDot.classList.add('active');
+        } else if (i < currentSlide) {
+            slide.className = 'slide hidden-left';
+            navDot.classList.remove('active');
+        } else {
+            slide.className = 'slide hidden-right';
+            navDot.classList.remove('active');
+        }
+    }
+    
+    // Ukryj Spotify header na slajdach 2, 3, 4
+    const spotifyHeader = document.querySelector('.spotify-header');
+    if (currentSlide === 1) {
+        spotifyHeader.style.display = 'flex';
+    } else {
+        spotifyHeader.style.display = 'none';
+    }
+}
         function checkAnswer(element, isCorrect) {
             const allAnswers = document.querySelectorAll('.quiz-answer');
             allAnswers.forEach(answer => answer.style.pointerEvents = 'none');
